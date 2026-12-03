@@ -8,7 +8,7 @@ declare -a search_columns=(h.host i.key_)
 (
 	source .rsm-dump
 
-	db-exec.sh "select case when i.status=0 then 'Enabled' when i.status=1 then 'Disabled' end as 'status',h.host,left(i.key_, 30) AS key_,i.itemid,case when i.value_type=0 then 'FLOAT' when i.value_type=1 then 'STR' when i.value_type=3 then 'INT' when i.value_type=4 then 'TEXT' else i.value_type end as type,l.value as lastvalue
+	db-exec.sh "select case when i.status=0 then 'Enabled' when i.status=1 then 'Disabled' end as 'status',h.host,left(i.key_, 30) AS key_,i.itemid,case when i.value_type=0 then 'FLOAT' when i.value_type=1 then 'STR' when i.value_type=3 then 'INT' when i.value_type=4 then 'TEXT' else i.value_type end as type,l.value as lastvalue,from_unixtime(l.clock)
 			from items i
 			left join hosts h on h.hostid=i.hostid
 			left join lastvalue l on l.itemid=i.itemid

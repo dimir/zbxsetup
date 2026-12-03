@@ -47,9 +47,6 @@ if [ $verb = 1 ]; then
 	echo "WEBADDR=$O_WEBADDR"
 	echo "proxy=$O_PRX"
 	echo "dbtype=$O_DB"
-	if [ $O_PRX -eq 1 ]; then
-		echo "proxy_dbtype=$O_DBPRX"
-	fi
 	for key in DBHost DBName DBUser DBPassword; do
 		value=$(eval echo \$$key)
 		echo "$key=$value"

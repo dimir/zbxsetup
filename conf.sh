@@ -15,15 +15,17 @@ while [ -n "$1" ]; do
 		-t)
 			shift
 			if [ -z "$1" ]; then
+				echo "error: -t requires parameter"
 				usage
 			fi
 			target="$1"
 			;;
 		-*)
-			usage
+			addopts="${addopts} $1"
 			;;
 		*)
-			addopts="${addopts} $1"
+			echo "error: unknown option \"$1\""
+			usage
 			;;
 	esac
 	shift

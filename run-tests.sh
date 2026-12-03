@@ -17,7 +17,7 @@ cleanup()
 	cd ${CWD}
 
 	# restore configuration
-	cnf-setup.sh -a $webaddr -r $urlpath -n $dbname -p $proxy -t $dbtype
+	cnf-setup.sh -a $webaddr -n $dbname -p $proxy -t $dbtype
 }
 
 exec &> >(tee $TESTS_LOG)
@@ -137,20 +137,17 @@ urlpath=$(cnf-setup.sh -- -v 2>&1 | grep -E 'URLPATH' --color=none | sed 's/URLP
 dbname=$(cnf-setup.sh -- -v 2>&1 | grep -E 'DBName' --color=none | sed 's/DBName=//' | sort -u)         ; [ -z "$dbname" ] && err "cannot get dbname"
 proxy=$(cnf-setup.sh -- -v 2>&1 | grep -E 'proxy=' --color=none | sed 's/proxy=//')                     ; [ -z "$proxy" ] && err "cannot get proxy"
 dbtype=$(cnf-setup.sh -- -v 2>&1 | grep -E 'dbtype=' --color=none | sed 's/dbtype=//')                  ; [ -z "$dbtype" ] && err "cannot get dbtype"
-proxy_dbtype=$(cnf-setup.sh -- -v 2>&1 | grep -E 'proxy_dbtype=' --color=none | sed 's/proxy_dbtype=//'); [ -z "$proxy_dbtype" ] && err "cannot get proxy_dbtype"
 
 echo webaddr=$webaddr
-echo urlpath=$urlpath
 echo dbname=$dbname
 echo proxy=$proxy
 echo dbtype=$dbtype
-echo proxy_dbtype=$proxy_dbtype
 
 pushd ${TESTS_DIR_FULL}/src > /dev/null
 
 if [ $OPT_SOURCES -eq 1 ]; then
 	# this will set up basic configuration, we'll need to tweak some of them later
-	cnf-setup.sh -a $webaddr -r ${TESTS_DIR}/src -n dimir_rsm_tests -p 0 -t m
+	cnf-setup.sh -a $webaddr -n dimir_rsm_tests -p 0 -t m
 
 	trap cleanup EXIT
 
@@ -204,10 +201,18 @@ else
 	ADDOPTS="$OPT_ADDOPTS --skip-build"
 fi
 
+if [ -f /etc/zabbix/hs.conf ]; then
+	mv /etc/zabbix/hs.conf /etc/zabbix/hs.conf.rsm-tests
+fi
+
 if [ -z "$OPT_TCPTRN" ]; then
 	TZ=UTC ./run-tests.pl ${ADDOPTS} --test-case-dir ../test-cases/$OPT_TCDIR
 else
 	TZ=UTC ./run-tests.pl ${ADDOPTS} --test-case-file ../test-cases/$OPT_TCDIR/$OPT_TCPTRN
+fi
+
+if [ -f /etc/zabbix/hs.conf.rsm-tests ]; then
+	mv /etc/zabbix/hs.conf.rsm-tests /etc/zabbix/hs.conf
 fi
 
 if [ ! -f test-results.xml ]; then

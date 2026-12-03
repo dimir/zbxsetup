@@ -62,17 +62,6 @@ if [ $opt_start_server -eq 1 ]; then
 	[ -n "$out" ] && msg "server $out"
 fi
 
-if [ -f /opt/zabbix ]; then
-	if [ ! -L /opt/zabbix ]; then
-		echo "cannot continue: directory /opt/zabbix exists"
-		exit 1
-	fi
-
-	sudo rm -f /opt/zabbix
-fi
-
-sudo ln -sf /home/vl/git/icann/dev-rdds/opt/zabbix /opt/zabbix
-
 bin=sbin/zabbix_agentd
 if [[ -x $bin && -f $O_ZCONFDIR/zabbix_agentd.conf ]]; then
     opts=
